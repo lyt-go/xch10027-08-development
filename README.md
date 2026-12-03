@@ -11,7 +11,7 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/data/modules.ts              19个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
@@ -61,6 +61,7 @@ npm run dev
 | 海流测量 | `current_measure` | 海流数据 | 测量站点、流速数据、流向数据 |
 | 生物多样性评估 | `biodiversity_index` | 评估记录 | 评估区域、Shannon指数、Simpson指数 |
 | 污染源排查 | `pollution_source` | 排查记录 | 排查区域、污染类型、疑似来源 |
+| 联合签认 | `joint_signoff` | 签认凭据 | 凭据编号、污染事件、交界水域 |
 | 栖息地制图 | `habitat_map` | 栖息地图层 | 图层名称、覆盖海域、底质类型 |
 | 设备部署 | `equipment_deploy` | 设备记录 | 设备编号、设备类型、部署站点 |
 | 数据校准 | `data_calibration` | 校准记录 | 仪器编号、校准项目、标准值 |
@@ -75,3 +76,4 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+- 联合签认（`joint_signoff`）按分段记录签字人、签字时点和授权窗口，越出当次有效授权的签字不能办结、不能交给评价报告；辖区更正办理时保留原签认快照；共同确认请求超时后才允许提交移交申请；凭据办结后把唯一签认结论交付关联评价报告，报告提交时核验凭据是否可用。

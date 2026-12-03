@@ -13,6 +13,7 @@ from app.services.meteorological_obs import MeteorologicalObsService
 from app.services.current_measure import CurrentMeasureService
 from app.services.biodiversity_index import BiodiversityIndexService
 from app.services.pollution_source import PollutionSourceService
+from app.services.joint_signoff import JointSignoffService
 from app.services.habitat_map import HabitatMapService
 from app.services.equipment_deploy import EquipmentDeployService
 from app.services.data_calibration import DataCalibrationService
@@ -33,6 +34,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "current_measure": CurrentMeasureService(),
     "biodiversity_index": BiodiversityIndexService(),
     "pollution_source": PollutionSourceService(),
+    "joint_signoff": JointSignoffService(),
     "habitat_map": HabitatMapService(),
     "equipment_deploy": EquipmentDeployService(),
     "data_calibration": DataCalibrationService(),

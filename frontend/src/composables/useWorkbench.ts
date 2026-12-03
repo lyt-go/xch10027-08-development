@@ -4,6 +4,7 @@ import {
   createEntry,
   downloadEntries,
   listEntries,
+  loadEntry,
   moduleMeta,
   runAction as applyAction,
   loadStationMap,
@@ -16,11 +17,14 @@ export function useWorkbench(moduleKey: string) {
   const rows = ref<EntryRow[]>([])
   const total = ref(0)
   const errorMessage = ref('')
+  const noticeMessage = ref('')
   const filters = ref<Record<string, string>>({})
   const filterFields = meta.fields.slice(0, 3)
   const showCreate = ref(false)
   const creating = ref(false)
   const createValues = ref<Record<string, string>>({})
+  const detail = ref<EntryRow | null>(null)
+  const detailLoading = ref(false)
 
   // 跨模块面板数据
   const stationMapData = ref<any>(null)
@@ -105,13 +109,37 @@ export function useWorkbench(moduleKey: string) {
 
   async function runAction(action: string, row: EntryRow) {
     errorMessage.value = ''
+    noticeMessage.value = ''
     try {
       const result = await applyAction(meta.key, Number(row.id), action)
       if (!result.ok) throw new Error(result.message)
+      noticeMessage.value = result.message
       await reload()
     } catch (error) {
       errorMessage.value = error instanceof Error ? error.message : '操作失败'
     }
+  }
+
+  /** 行级动作：后端按记录状态下发 _actions（如「提交分段签认：E9-甲1」），缺省回退到模块静态动作 */
+  function rowActions(row: EntryRow): string[] {
+    const dynamic = row._actions
+    return Array.isArray(dynamic) && dynamic.length ? dynamic : meta.actions
+  }
+
+  async function openDetail(row: EntryRow) {
+    detailLoading.value = true
+    errorMessage.value = ''
+    try {
+      detail.value = await loadEntry(meta.key, Number(row.id))
+    } catch (error) {
+      errorMessage.value = error instanceof Error ? error.message : '详情读取失败'
+    } finally {
+      detailLoading.value = false
+    }
+  }
+
+  function closeDetail() {
+    detail.value = null
   }
 
   async function loadPanelData() {
@@ -153,11 +181,14 @@ export function useWorkbench(moduleKey: string) {
     rows,
     total,
     errorMessage,
+    noticeMessage,
     filters,
     filterFields,
     showCreate,
     creating,
     createValues,
+    detail,
+    detailLoading,
     stationMapData,
     redTideData,
     redTideRisk,
@@ -170,6 +201,9 @@ export function useWorkbench(moduleKey: string) {
     openCreate,
     submitCreate,
     runAction,
+    rowActions,
+    openDetail,
+    closeDetail,
     reload,
   }
 }

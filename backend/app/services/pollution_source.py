@@ -24,9 +24,14 @@ class PollutionSourceService(BaseModuleService):
             quality = [r for r in store.rows("water_quality") if area in r.get("监测站点", "")]
             nutrient = [r for r in store.rows("nutrient_monitor") if area in r.get("监测站点", "")]
             assessment = [r for r in store.rows("assessment_report") if area in r.get("评价海域", "")]
+            signoff = [
+                r for r in store.rows("joint_signoff")
+                if area and (area in r.get("关联排查", "") or area in r.get("交界水域", ""))
+            ]
             item["_link_quality"] = len(quality)
             item["_link_nutrient"] = len(nutrient)
             item["_link_assessment"] = len(assessment)
+            item["_link_signoff"] = len(signoff)
             item["_pollution_level"] = "严重" if item.get("status") == "已确认" else "排查中"
         return items, total
 
